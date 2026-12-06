@@ -1,0 +1,63 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# Блок данных (оптимизировано: вынесено для удобства редактирования)
+QUESTIONS_DATA = [
+    {"q": "Какой оператор используется для вывода текста на экран?", "a": "print"},
+    {"q": "Какой тип данных обозначает целое число?", "a": "int"},
+    {"q": "Какой оператор используется для условия 'если'?", "a": "if"},
+    {"q": "Как называется функция для получения длины строки?", "a": "len"},
+    {"q": "Какой символ используется для комментариев в Python?", "a": "#"}
+]
+
+current_q = 0
+score = 0
+
+def start_test():
+    global current_q, score
+    current_q = 0
+    score = 0
+    entry.config(state="normal")
+    btn_answer.config(state="normal", text="Ответить", command=check_answer)
+    label_question.config(text=QUESTIONS_DATA[current_q]["q"])
+    entry.delete(0, tk.END)
+    entry.focus()
+
+def check_answer():
+    global current_q, score
+    user_answer = entry.get().strip().lower()
+    correct_answer = QUESTIONS_DATA[current_q]["a"].lower()
+    
+    if user_answer == correct_answer:
+        score += 1
+        messagebox.showinfo("Результат", "Верно!")
+    else:
+        messagebox.showwarning("Результат", f"Неверно. Правильный ответ: {QUESTIONS_DATA[current_q]['a']}")
+    
+    current_q += 1
+    entry.delete(0, tk.END)
+    
+    if current_q < len(QUESTIONS_DATA):
+        label_question.config(text=QUESTIONS_DATA[current_q]["q"])
+    else:
+        # Оптимизировано: вместо закрытия программы предлагаем пройти заново
+        messagebox.showinfo("Конец теста", f"Тест завершен! Ваш результат: {score} из {len(QUESTIONS_DATA)}")
+        label_question.config(text="Тест завершен! Хотите пройти еще раз?")
+        entry.config(state="disabled")
+        btn_answer.config(text="Пройти еще раз", command=start_test)
+
+# Создание главного окна
+root = tk.Tk()
+root.title("Тест по основам Python")
+root.geometry("400x220")
+
+label_question = tk.Label(root, text=QUESTIONS_DATA[current_q]["q"], font=("Arial", 12), wraplength=350)
+label_question.pack(pady=20)
+
+entry = tk.Entry(root, font=("Arial", 12), width=30)
+entry.pack(pady=10)
+
+btn_answer = tk.Button(root, text="Ответить", command=check_answer, font=("Arial", 10, "bold"))
+btn_answer.pack(pady=10)
+
+root.mainloop()
